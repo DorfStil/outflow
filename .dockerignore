@@ -1,0 +1,8 @@
+node_modules
+apps/*/node_modules
+apps/*/dist
+packages/*/dist
+coverage
+.git
+apps/back/.git
+.DS_Store
