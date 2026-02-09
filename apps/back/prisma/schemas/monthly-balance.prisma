@@ -1,0 +1,14 @@
+model MonthlyBalance {
+  id           String  @id @default(uuid())
+  remainingSum Decimal @db.Decimal(10, 2)
+
+  userId     String
+  categoryId String
+  monthId    String
+
+  user     User     @relation(fields: [userId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+  month    Month    @relation(fields: [monthId], references: [id])
+
+  @@unique([userId, categoryId, monthId])
+}

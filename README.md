@@ -1,44 +1,85 @@
-# Монорепозиторий Outflow
+# Outflow: как пользоваться сейчас
 
-## Структура workspace
+Этот репозиторий находится в раннем состоянии. На текущий момент рабочая часть приложения это backend API на NestJS.
 
-- `apps/back` — бэкенд-сервис
-- `apps/front` — фронтенд-приложение
-- `packages/schemas` — общие схемы Zod и типы TypeScript
+## Что уже работает
 
-## Правила зависимостей
+- `apps/back` - backend-сервис.
+- `packages/schemas` - общие Zod-схемы и типы.
+- `apps/front` - пока без команд запуска и пользовательского интерфейса.
 
-- Устанавливайте зависимости только из корня репозитория.
-- Используйте один lockfile: `package-lock.json` в корне.
-- Не создавайте `node_modules` внутри `apps/*` или `packages/*`.
-- Общие контракты храните в `packages/schemas`.
+## Требования
 
-## Локальные команды
+- `Node.js 24` (используется в `apps/back/Dockerfile`).
+- `npm`.
 
-- Установка всех workspace: `npm install`
-- Сборка общих схем: `npm run build:schemas`
-- Сборка бэкенда: `npm run build:back`
-- Сборка бэкенда вместе со схемами: `npm run build`
+## Быстрый запуск
 
-## Режим разработки (dev)
+Все команды выполняются из корня репозитория:
 
-- Установите зависимости: `npm install`
-- Соберите общие схемы перед запуском backend: `npm run build:schemas`
-- Запустите backend в режиме разработки (watch): `npm run start:back`
-- Для отладки backend используйте: `npm run start:debug -w @outflow/back`
-- Для frontend dev-скрипт пока не настроен в `apps/front/package.json`
+```bash
+npm install
+npm run build:schemas
+npm run start:back
+```
 
-## Изоляция production
+После запуска API доступен на `http://localhost:3000`.
 
-Используйте установку с указанием workspace, чтобы backend/frontend не подтягивали зависимости друг друга.
+Если нужен другой порт, задайте переменную окружения:
 
-- Только production-зависимости бэкенда: `npm run ci:back:prod`
-- Только production-зависимости фронтенда: `npm run ci:front:prod`
+```bash
+PORT=4000 npm run start:back
+```
 
-## Сборка Docker для бэкенда
+## Как пользоваться API сейчас
 
-`apps/back/Dockerfile` копирует только бэкенд и общие схемы.
+У backend включены:
 
-Соберите образ из корня репозитория:
+- глобальный префикс `api`;
+- версионирование URI c префиксом `v`.
 
-`docker build -f apps/back/Dockerfile -t outflow-back:latest .`
+Итоговый базовый путь API: `/api/v1`.
+
+Доступные endpoint'ы:
+
+1. `GET /api/v1/users`
+2. `GET /api/v1/users/:id`
+3. `POST /api/v1/users`
+
+Примеры:
+
+```bash
+curl http://localhost:3000/api/v1/users
+# => user list
+
+curl http://localhost:3000/api/v1/users/123
+# => user 123
+
+curl -X POST http://localhost:3000/api/v1/users \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com"}'
+# => ""
+```
+
+Важно: `POST /api/v1/users` пока заглушка и не создает пользователя. База данных пока не используется активным кодом.
+
+## Полезные команды
+
+- Сборка схем и backend: `npm run build`
+- Только backend build: `npm run build:back`
+- Запуск backend в debug: `npm run start:debug -w @outflow/back`
+- Unit-тесты backend: `npm run test:back`
+
+## Структура монорепозитория
+
+- `apps/back` - backend.
+- `apps/front` - будущий frontend.
+- `packages/schemas` - общие контракты.
+
+## Docker (backend)
+
+Сборка образа из корня:
+
+```bash
+docker build -f apps/back/Dockerfile -t outflow-back:latest .
+```

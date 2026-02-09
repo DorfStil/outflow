@@ -1,6 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { VersioningType } from '@nestjs/common';
+import { cleanupOpenApiDoc } from 'nestjs-zod';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { startCronJobs } from './cron';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -11,6 +14,17 @@ async function bootstrap() {
     type: VersioningType.URI,
     prefix: 'v',
   });
+
+  const config = new DocumentBuilder()
+    .setTitle('API')
+    .setVersion('1.0')
+    .build();
+  const document = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, config, { ignoreGlobalPrefix: false }),
+  );
+  SwaggerModule.setup('swagger', app, document);
+
+  startCronJobs();
 
   await app.listen(process.env.PORT ?? 3000);
 }

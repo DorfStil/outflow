@@ -1,0 +1,10 @@
+model Month {
+  id    String @id @default(uuid())
+  year  Int
+  month Int
+
+  monthlyBudget  MonthlyBudget[]
+  monthlyBalance MonthlyBalance[]
+
+  @@unique([year, month])
+}

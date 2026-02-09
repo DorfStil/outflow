@@ -1,0 +1,13 @@
+model Category {
+  id     String @id @default(uuid())
+  name   String
+  userId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  expenses       Expense[]
+  monthlyBudget  MonthlyBudget[]
+  monthlyBalance MonthlyBalance[]
+
+  @@unique([userId, name])
+}

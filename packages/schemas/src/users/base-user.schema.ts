@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 export const BaseUserSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
-  name: z.string().trim().min(1).max(120),
+  id: z.uuid(),
+  email: z.email(),
+  password: z.string(),
 });
 
-export type BaseUser = z.infer<typeof BaseUserSchema>;
+export type BaseUserEntity = z.infer<typeof BaseUserSchema>;
