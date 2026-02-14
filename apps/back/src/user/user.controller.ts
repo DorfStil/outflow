@@ -16,7 +16,6 @@ import {
   ApiCreatedResponse,
   ApiConflictResponse,
   ApiNotFoundResponse,
-  ApiNoContentResponse,
   ApiResponse,
 } from '@nestjs/swagger';
 import { CreateUserDto } from './dto/create-user';
@@ -27,15 +26,15 @@ import {
   CREATE_USER_DTO_EXAMPLE,
 } from './constants/create-user';
 import { USER_NOT_FOUND_ERROR } from './constants/find-user';
-import { UsersService } from './users.service';
+import { UserService } from './user.service';
 import { USER_SUCCESSFULY_DELETED_EXAMPLE } from './constants/delete-user';
 
 @Controller({
   path: 'users',
   version: '1',
 })
-export class UsersController {
-  constructor(private readonly userService: UsersService) {}
+export class UserController {
+  constructor(private readonly userService: UserService) {}
 
   @Get()
   async findAll() {

@@ -1,85 +1,134 @@
-# Outflow: как пользоваться сейчас
+# Outflow
 
-Этот репозиторий находится в раннем состоянии. На текущий момент рабочая часть приложения это backend API на NestJS.
+Монорепозиторий сервиса учета расходов.
 
-## Что уже работает
+Сейчас реализована backend-часть на NestJS (`apps/back`) и пакет общих Zod-схем (`packages/schemas`).
+`apps/front` пока без UI и без скриптов запуска.
 
-- `apps/back` - backend-сервис.
-- `packages/schemas` - общие Zod-схемы и типы.
-- `apps/front` - пока без команд запуска и пользовательского интерфейса.
+## Стек
 
-## Требования
+- Node.js 24
+- npm workspaces
+- NestJS 11
+- Prisma + PostgreSQL 16
+- Zod
 
-- `Node.js 24` (используется в `apps/back/Dockerfile`).
-- `npm`.
+## Структура
 
-## Быстрый запуск
+- `apps/back` - backend API
+- `apps/front` - заготовка фронтенда
+- `packages/schemas` - общие схемы/типы
 
-Все команды выполняются из корня репозитория:
+## Быстрый старт (локально)
+
+1. Установить зависимости:
 
 ```bash
 npm install
+```
+
+2. Поднять PostgreSQL:
+
+```bash
+docker compose up -d db
+```
+
+3. Создать env-файл backend:
+
+```bash
+cp apps/back/.env.example apps/back/.env
+```
+
+4. Собрать пакет общих схем (обязательный шаг перед запуском backend):
+
+```bash
 npm run build:schemas
+```
+
+5. Сгенерировать Prisma Client и применить миграции:
+
+```bash
+npm run prisma:generate -w @outflow/back
+npm run prisma:migrate:dev -w @outflow/back
+```
+
+6. Запустить backend в режиме разработки:
+
+```bash
 npm run start:back
 ```
 
-После запуска API доступен на `http://localhost:3000`.
+API по умолчанию доступен на `http://localhost:3000`.
+Swagger: `http://localhost:3000/swagger`.
 
-Если нужен другой порт, задайте переменную окружения:
+Если вы меняли код в `packages/schemas`, пересоберите пакет:
 
 ```bash
-PORT=4000 npm run start:back
+npm run build:schemas
 ```
 
-## Как пользоваться API сейчас
+## API (v1)
 
-У backend включены:
+Глобальный префикс: `/api`
 
-- глобальный префикс `api`;
-- версионирование URI c префиксом `v`.
+Версионирование URI: `/v1`
 
-Итоговый базовый путь API: `/api/v1`.
+Базовый путь: `/api/v1`
 
-Доступные endpoint'ы:
+Эндпоинты пользователей:
 
-1. `GET /api/v1/users`
-2. `GET /api/v1/users/:id`
-3. `POST /api/v1/users`
+- `GET /api/v1/users` - список пользователей
+- `GET /api/v1/users/:id` - пользователь по UUID
+- `POST /api/v1/users` - создать пользователя
+- `DELETE /api/v1/users/:id` - удалить пользователя
 
-Примеры:
+Пример создания пользователя:
 
 ```bash
-curl http://localhost:3000/api/v1/users
-# => user list
-
-curl http://localhost:3000/api/v1/users/123
-# => user 123
-
 curl -X POST http://localhost:3000/api/v1/users \
   -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com"}'
-# => ""
+  -d '{"email":"user@example.com","password":"StrongPass123!"}'
 ```
 
-Важно: `POST /api/v1/users` пока заглушка и не создает пользователя. База данных пока не используется активным кодом.
+## Команды из корня
 
-## Полезные команды
+- `npm run build` - сборка `@outflow/schemas` и `@outflow/back`
+- `npm run build:schemas` - сборка схем
+- `npm run build:back` - сборка backend
+- `npm run start:back` - запуск backend в watch-режиме
+- `npm run test:back` - unit-тесты backend
 
-- Сборка схем и backend: `npm run build`
-- Только backend build: `npm run build:back`
-- Запуск backend в debug: `npm run start:debug -w @outflow/back`
-- Unit-тесты backend: `npm run test:back`
+Полезные команды backend:
 
-## Структура монорепозитория
+- `npm run start:debug -w @outflow/back`
+- `npm run prisma:generate -w @outflow/back`
+- `npm run prisma:migrate:dev -w @outflow/back`
+- `npm run prisma:validate -w @outflow/back`
 
-- `apps/back` - backend.
-- `apps/front` - будущий frontend.
-- `packages/schemas` - общие контракты.
+## Docker
 
-## Docker (backend)
-
-Сборка образа из корня:
+Сборка backend-образа из корня:
 
 ```bash
 docker build -f apps/back/Dockerfile -t outflow-back:latest .
+```
+
+## Частые проблемы
+
+Ошибка при запуске backend:
+
+`Cannot find module '@outflow/schemas'`
+
+или ошибки DTO вида:
+
+- `Property 'email' does not exist on type 'CreateUserDto'`
+- `Property 'password' does not exist on type 'CreateUserDto'`
+
+Причина: не собран пакет `@outflow/schemas` (нет актуального `dist`).
+
+Решение:
+
+```bash
+npm run build:schemas
+npm run start:back
 ```

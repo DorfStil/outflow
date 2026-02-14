@@ -3,7 +3,7 @@ import { AppModule } from './app.module';
 import { VersioningType } from '@nestjs/common';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { startCronJobs } from './cron';
+import { CronService } from './cron/cron.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -24,7 +24,8 @@ async function bootstrap() {
   );
   SwaggerModule.setup('swagger', app, document);
 
-  startCronJobs();
+  const cronService = app.get(CronService);
+  await cronService.startCronJobs();
 
   await app.listen(process.env.PORT ?? 3000);
 }

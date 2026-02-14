@@ -15,14 +15,16 @@ export class PrismaService
 {
   private readonly logger = new Logger(PrismaService.name);
 
-  constructor(private readonly config: ConfigService) {
+  constructor(config: ConfigService) {
     const connectionString = config.get<string>('DATABASE_URL');
+    if (!connectionString) {
+      throw new Error(
+        'Для инициализации PrismaService требуется переменная окружения DATABASE_URL',
+      );
+    }
+
     const adapter = new PrismaPg({ connectionString });
     super({ adapter, errorFormat: 'pretty' });
-
-    if (!connectionString) {
-      this.logger.error('Отсутствует переменная окружения DATABASE_URL');
-    }
   }
 
   async connect() {

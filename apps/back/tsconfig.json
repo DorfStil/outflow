@@ -19,6 +19,7 @@
     "strictNullChecks": true,
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": true,
+    "noUnusedLocals": true,
     "strictBindCallApply": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
